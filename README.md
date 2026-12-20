@@ -1,5 +1,11 @@
 # Gavetário — drawer organizer designer
 
+[![Live demo](https://img.shields.io/badge/demo-live-ff7a1a)](https://henriquefer.github.io/gavetario/app/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)](#project-structure)
+
+**[▶ Open the app](https://henriquefer.github.io/gavetario/app/)** · [Report a bug](https://github.com/henriquefer/gavetario/issues)
+
 Design custom 3D-printable organizers for your drawers, right in the browser, and export the bins as STL.
 
 No build step, no dependencies and no server: plain HTML, CSS and JavaScript with a small WebGL renderer.
@@ -29,8 +35,9 @@ Everything runs and is stored locally in your browser.
 
 ## Getting started
 
-Open `app/index.html` in a recent browser (Chrome, Edge, Firefox or Safari).
+Use it online at **<https://henriquefer.github.io/gavetario/app/>** — nothing to install.
 
+To run it locally, open `app/index.html` in a recent browser (Chrome, Edge, Firefox or Safari).
 If your browser blocks local files, serve the folder instead:
 
 ```bash
@@ -39,8 +46,7 @@ cd app && python3 -m http.server 8765
 
 and open <http://localhost:8765>.
 
-The app is fully static, so it can also be hosted on GitHub Pages: publish the repository root and open
-`/app/` on the Pages URL.
+The app is fully static: the online version is this repository served by GitHub Pages from the `main` branch.
 
 ## Strength vs. filament
 
