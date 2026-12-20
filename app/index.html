@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gavetário — drawer organizer</title>
+<meta name="description" content="Design custom organizers for your drawers and export the bins as STL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='28' height='20' rx='3' fill='%23ff7a1a'/%3E%3Cpath d='M12 6v20M2 16h10M12 13h18' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3" fill="#ff7a1a"/><path d="M12 6v20M2 16h10M12 13h18" stroke="#fff" stroke-width="2.4"/></svg>
+    <span>Gavetário</span>
+  </div>
+  <input id="modelName" class="model-name" value="" data-i18n-aria="top.name" spellcheck="false">
+  <button class="chip" id="modelId" data-i18n-title="top.code">#--------</button>
+  <span class="saved-state" id="savedState"></span>
+  <div class="spacer"></div>
+  <select id="lang" class="lang" data-i18n-aria="lang.label" data-i18n-title="lang.label">
+    <option value="en">EN</option>
+    <option value="pt">PT</option>
+  </select>
+  <div class="btn-group">
+    <button class="icon" id="btnUndo" data-i18n-title="top.undo" data-i18n-aria="top.undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="icon" id="btnRedo" data-i18n-title="top.redo" data-i18n-aria="top.redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  </div>
+  <button id="btnNew" data-i18n="top.new">New</button>
+  <button id="btnModels" data-i18n="top.models">Models</button>
+  <button id="btnSave" data-i18n="top.save">Save</button>
+  <button class="primary" id="btnExport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span data-i18n="top.export">Export STL</span></button>
+</header>
+
+<main class="app">
+  <aside class="panel left" id="panelLeft">
+    <section class="card">
+      <h2 data-i18n="drawer.title">Drawer</h2>
+      <label class="row">
+        <span class="lbl" data-i18n="drawer.preset">Preset</span>
+        <select id="preset"></select>
+      </label>
+      <p class="note" id="presetNote"></p>
+      <div class="fields three">
+        <label class="field"><span class="lbl scrub" data-target="dW" data-i18n="drawer.w">Width</span><input type="number" id="dW" min="40" max="2000" step="1"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="dD" data-i18n="drawer.d">Depth</span><input type="number" id="dD" min="40" max="2000" step="1"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="dH" data-i18n="drawer.h">Height</span><input type="number" id="dH" min="8" max="500" step="1"><span class="unit">mm</span></label>
+      </div>
+      <p class="note" data-i18n-html="drawer.note"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="quick.title">Quick split</h2>
+      <div class="fields grid-quick">
+        <label class="field"><span class="lbl scrub" data-target="qRows" data-i18n="quick.rows">Rows</span><input type="number" id="qRows" min="1" max="30" step="1" value="3"></label>
+        <span class="times">×</span>
+        <label class="field"><span class="lbl scrub" data-target="qCols" data-i18n="quick.cols">Columns</span><input type="number" id="qCols" min="1" max="30" step="1" value="3"></label>
+      </div>
+      <div class="actions">
+        <button id="btnGrid" class="soft" data-i18n="quick.apply">Apply grid</button>
+        <button id="btnClear" class="ghost" data-i18n="quick.clear">Clear splits</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="bins.title">Bins</h2>
+      <div class="fields two">
+        <label class="field"><span class="lbl scrub" data-target="pGap" data-i18n="bins.gap">Gap between</span><input type="number" id="pGap" min="0" max="5" step="0.1"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="pWallGap" data-i18n="bins.wallGap">Wall gap</span><input type="number" id="pWallGap" min="0" max="10" step="0.1"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="pTopGap" data-i18n="bins.topGap">Top gap</span><input type="number" id="pTopGap" min="0" max="50" step="0.5"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="pRadius" data-i18n="bins.radius">Corner radius</span><input type="number" id="pRadius" min="0" max="8" step="0.5"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="pFillet" data-i18n="bins.fillet">Floor fillet</span><input type="number" id="pFillet" min="0" max="10" step="0.5"><span class="unit">mm</span></label>
+      </div>
+      <p class="note" data-i18n="bins.note"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="print.title">Printing</h2>
+      <div class="fields two">
+        <label class="field"><span class="lbl" data-i18n="print.walls">Walls</span>
+          <select id="pWalls"></select>
+        </label>
+        <label class="field"><span class="lbl scrub" data-target="pLineW" data-i18n="print.lineW">Line width</span><input type="number" id="pLineW" min="0.2" max="1.2" step="0.01"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="pBottom" data-i18n="print.bottom">Floor layers</span><input type="number" id="pBottom" min="2" max="20" step="1"></label>
+        <label class="field"><span class="lbl scrub" data-target="pLayer" data-i18n="print.layer">Layer height</span><input type="number" id="pLayer" min="0.08" max="0.4" step="0.02"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="pBedX" data-i18n="print.bedX">Bed X</span><input type="number" id="pBedX" min="100" max="600" step="1"><span class="unit">mm</span></label>
+        <label class="field"><span class="lbl scrub" data-target="pBedY" data-i18n="print.bedY">Bed Y</span><input type="number" id="pBedY" min="100" max="600" step="1"><span class="unit">mm</span></label>
+      </div>
+      <div class="summary" id="printSummary"></div>
+      <details class="tip">
+        <summary data-i18n="tip.title">Why 3 lines and 5 layers?</summary>
+        <p data-i18n-html="tip.p1"></p>
+        <p data-i18n-html="tip.p2"></p>
+      </details>
+    </section>
+    <p class="foot"><span data-i18n="foot.local"></span> <a href="#" id="linkHelp" data-i18n="foot.help"></a></p>
+  </aside>
+
+  <section class="work" id="work">
+    <div class="toolbar">
+      <div class="seg" role="group" data-i18n-aria="tool.group">
+        <button data-tool="select" class="on" data-i18n-title="tool.selectTip"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg><span data-i18n="tool.select">Select</span></button>
+        <button data-tool="split" data-i18n-title="tool.splitTip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16" stroke-dasharray="3 2.5"/></svg><span data-i18n="tool.split">Split</span></button>
+        <button data-tool="zone" data-i18n-title="tool.zoneTip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12l8-8M3 18 17 4M8 20l13-13M14 20l7-7"/></svg><span data-i18n="tool.zone">Excluded area</span></button>
+      </div>
+      <div class="seg axis" role="group" data-i18n-aria="axis.group" id="axisSeg">
+        <button data-axis="x" class="on" data-i18n-title="axis.x"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m8 8-3 4 3 4M16 8l3 4-3 4"/></svg></button>
+        <button data-axis="y" data-i18n-title="axis.y"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="m8 8 4-3 4 3M8 16l4 3 4-3"/></svg></button>
+      </div>
+      <div class="spacer"></div>
+      <div class="seg" role="group" data-i18n-aria="view.group" id="viewSeg">
+        <button data-view="2d">2D</button>
+        <button data-view="3d">3D</button>
+        <button data-view="both" class="on" data-i18n="view.both">Both</button>
+      </div>
+      <button class="icon" id="btnFit" data-i18n-title="view.fit" data-i18n-aria="view.fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="panes both" id="panes">
+      <div class="pane pane2d">
+        <canvas id="cv2d" tabindex="0" data-i18n-aria="view.editor"></canvas>
+        <div class="hint" id="hint2d"></div>
+      </div>
+      <div class="splitter" id="splitter" data-i18n-title="view.splitter"></div>
+      <div class="pane pane3d">
+        <canvas id="cv3d" data-i18n-aria="view.preview"></canvas>
+        <div class="pane-tools">
+          <label class="mini"><input type="checkbox" id="chkWalls" checked> <span data-i18n="v3d.walls">drawer</span></label>
+          <label class="mini"><input type="checkbox" id="chkExplode"> <span data-i18n="v3d.explode">spread</span></label>
+          <button class="icon small" id="btn3dReset" data-i18n-title="v3d.reset" data-i18n-aria="v3d.reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+        </div>
+        <div class="nogl" id="noGL" hidden data-i18n="v3d.nogl"></div>
+      </div>
+    </div>
+    <div class="statusbar" id="status"></div>
+  </section>
+
+  <aside class="panel right" id="panelRight">
+    <div id="inspector" class="inspector"></div>
+  </aside>
+</main>
+
+<dialog id="dlgModels" class="dlg">
+  <form method="dialog" class="dlg-head"><h3 data-i18n="models.title">Saved models</h3><button class="icon" value="close" data-i18n-aria="close">✕</button></form>
+  <div class="dlg-body">
+    <div id="modelList" class="model-list"></div>
+    <div class="import">
+      <h4 data-i18n="import.title">Import code</h4>
+      <p class="note" data-i18n-html="import.note"></p>
+      <textarea id="importCode" rows="3" spellcheck="false" placeholder="GV1.…"></textarea>
+      <div class="actions"><button class="primary" id="btnImport" data-i18n="import.btn">Open this code</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgShare" class="dlg">
+  <form method="dialog" class="dlg-head"><h3 data-i18n="share.title">Model code</h3><button class="icon" value="close" data-i18n-aria="close">✕</button></form>
+  <div class="dlg-body">
+    <p class="note" id="shareNote"></p>
+    <label class="lbl-block" data-i18n="share.code">Code</label>
+    <div class="copy-row"><textarea id="shareCode" rows="4" readonly spellcheck="false"></textarea><button id="btnCopyCode" data-i18n="share.copy">Copy</button></div>
+    <label class="lbl-block" data-i18n="share.link">Link</label>
+    <div class="copy-row"><input id="shareLink" readonly><button id="btnCopyLink" data-i18n="share.copy">Copy</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgExport" class="dlg wide">
+  <form method="dialog" class="dlg-head"><h3 data-i18n="exp.title">Export STL</h3><button class="icon" value="close" data-i18n-aria="close">✕</button></form>
+  <div class="dlg-body">
+    <div id="exportSummary"></div>
+    <div class="export-actions">
+      <button class="primary big" id="btnZip"><b data-i18n="exp.zip">ZIP package</b><span data-i18n="exp.zipSub"></span></button>
+      <button class="big" id="btnStlAll"><b data-i18n="exp.all">Single STL</b><span data-i18n="exp.allSub"></span></button>
+      <button class="big" id="btnStlSel"><b data-i18n="exp.sel">Selected bin STL</b><span id="selStlInfo"></span></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgHelp" class="dlg">
+  <form method="dialog" class="dlg-head"><h3 data-i18n="help.title">Shortcuts &amp; help</h3><button class="icon" value="close" data-i18n-aria="close">✕</button></form>
+  <div class="dlg-body help">
+    <table>
+      <tr><td><kbd>S</kbd></td><td data-i18n-html="help.s"></td></tr>
+      <tr><td><kbd>D</kbd></td><td data-i18n-html="help.d"></td></tr>
+      <tr><td><kbd>Z</kbd></td><td data-i18n-html="help.z"></td></tr>
+      <tr><td><kbd>V</kbd> / <kbd>H</kbd></td><td data-i18n-html="help.vh"></td></tr>
+      <tr><td><kbd>Del</kbd></td><td data-i18n-html="help.del"></td></tr>
+      <tr><td data-i18n-html="help.alt"></td><td data-i18n-html="help.altD"></td></tr>
+      <tr><td><kbd>Ctrl/⌘ Z</kbd></td><td data-i18n-html="help.undo"></td></tr>
+      <tr><td data-i18n-html="help.space"></td><td data-i18n-html="help.spaceD"></td></tr>
+      <tr><td>3D</td><td data-i18n-html="help.3d"></td></tr>
+    </table>
+    <p class="note" data-i18n-html="help.note"></p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/earcut.js"></script>
+<script src="js/model.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/export.js"></script>
+<script src="js/editor2d.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
